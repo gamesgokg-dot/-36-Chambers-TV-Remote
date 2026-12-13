@@ -71,7 +71,7 @@ smoketest.py ── minimal native‑messaging smoke test
 
 ### Install
 ```bash
-git clone https://github.com/<you>/36-chambers-tv-remote.git
+git clone https://github.com/gamesgokg/36-chambers-tv-remote.git
 cd 36-chambers-tv-remote
 pip install -r requirements.txt   # (none beyond stdlib; yt-dlp/ffmpeg are external)
 
