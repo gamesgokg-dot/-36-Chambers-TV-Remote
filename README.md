@@ -1,4 +1,9 @@
 # 🎬 36 Chambers TV Remote
+## Screenshots
+
+![Screenshot 1](Untitled1.jpg)
+![Screenshot 2](Untitled2.png)
+![Screenshot 3](Untitled3.png)
 
 Cast YouTube to a **Samsung DLNA / UPnP TV** (tested on UE40EH5300) from a browser
 extension, with a web remote control, seeking, a queue and gapless auto‑advance.
