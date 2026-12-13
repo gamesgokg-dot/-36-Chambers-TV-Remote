@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Cast to Samsung TV",
+  "version": "4.2",
+  "description": "Cast YouTube to Samsung UE40EH5300 via local DLNA bridge, with queue/playlist",
+  "permissions": ["tabs", "nativeMessaging", "cookies", "alarms", "storage", "contextMenus", "scripting"],
+  "host_permissions": ["https://*.youtube.com/*", "https://*.google.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cast to Samsung UE40EH5300"
+  }
+}

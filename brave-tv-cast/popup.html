@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body { width: 340px; margin: 0; padding: 12px; font-family: system-ui, sans-serif;
+           background: #14161c; color: #eee; }
+    .thumb { width: 100%; aspect-ratio: 16/9; background: #000 center/cover no-repeat;
+             border-radius: 8px; position: relative; }
+    .badge { position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,.65);
+             padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+    #title { margin: 8px 0 2px; font-size: 13px; font-weight: 600; line-height: 1.3;
+             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #info { font-size: 11px; color: #9aa; min-height: 14px; margin: 4px 0 8px; }
+    #info.err { color: #ff8a8a; }
+    .row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .t { font-size: 11px; color: #bbb; min-width: 42px; font-variant-numeric: tabular-nums; }
+    .t.r { text-align: right; }
+    input[type=range] { flex: 1; accent-color: #4f7cff; cursor: pointer; margin: 0; }
+    button { flex: 1; padding: 8px 4px; font-size: 13px; font-weight: 600; border: 0; border-radius: 6px;
+             background: #2a2e3a; color: #fff; cursor: pointer; }
+    button:hover { background: #363b4a; }
+    button:disabled, input:disabled { opacity: .4; cursor: default; }
+    #play { flex: 1.5; background: #4f7cff; }
+    #stop { background: #c92a2a; }
+    #mute { flex: 0 0 64px; }
+    .wide { width: 100%; flex: none; padding: 10px; }
+    #cast { background: #1428a0; }
+    #add { background: #1f6f43; }
+    #addpl { background: #6b3fa0; display: none; }
+    .idle .thumb, .idle #title { display: none; }
+    .qhead { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; font-size: 12px; color: #bbb; }
+    .qhead b { color: #fff; font-size: 13px; }
+    .qhead label { margin-left: auto; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .qhead button { flex: none; padding: 3px 8px; font-size: 11px; }
+    #qlist { max-height: 170px; overflow-y: auto; border: 1px solid #262a35; border-radius: 6px; margin-bottom: 10px; }
+    .q { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 12px; cursor: pointer;
+         border-bottom: 1px solid #1d202a; }
+    .q:last-child { border-bottom: 0; }
+    .q:hover { background: #1c2030; }
+    .q.cur { background: #1f2a55; }
+    .q .n { color: #7b8; min-width: 16px; text-align: right; font-size: 11px; }
+    .q .tt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .q .b { display: flex; gap: 2px; }
+    .q .b button { flex: none; padding: 1px 6px; font-size: 11px; background: transparent; color: #aab; }
+    .q .b button:hover { background: #363b4a; color: #fff; }
+    .seekwrap { flex: 1; position: relative; display: flex; }
+    .seekwrap input { width: 100%; }
+    input[type=range]:disabled { pointer-events: none; }
+    #pv { display: none; position: fixed; z-index: 20; pointer-events: none; background: #000;
+          border: 2px solid #4f7cff; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+    #pvimg { background-repeat: no-repeat; background-color: #111; }
+    #pvt { text-align: center; font-size: 11px; background: #14161c; padding: 2px 0; font-variant-numeric: tabular-nums; }
+    #plp { display: none; border: 1px solid #262a35; border-radius: 6px; padding: 8px; margin-bottom: 10px; background: #181b24; }
+    #plp .plhead { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 6px; }
+    #plp .plhead b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    #plp .plhead button { flex: none; padding: 1px 8px; }
+    #pllist { max-height: 140px; overflow-y: auto; font-size: 12px; }
+    #pllist label { display: flex; align-items: center; gap: 6px; padding: 3px 2px; cursor: pointer; }
+    #pllist label span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #pllist .pv { color: #778; font-size: 10px; flex: none; }
+    #plp .plnew { display: flex; gap: 4px; margin-top: 6px; }
+    #plp .plnew input { flex: 1; min-width: 0; background: #0f1117; color: #eee; border: 1px solid #2a2e3a; border-radius: 4px; padding: 4px 6px; font-size: 12px; }
+    #plp .plnew button { flex: none; padding: 4px 7px; font-size: 11px; }
+    #plmsg { font-size: 11px; color: #ff8a8a; margin-top: 4px; min-height: 12px; }
+    #like.on { background: #1f6f43; }
+    #tvbox { border: 1px solid #262a35; border-radius: 6px; margin-bottom: 10px; background: #181b24; font-size: 12px; }
+    #tvbox summary { padding: 7px 9px; cursor: pointer; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #tvbody { padding: 0 9px 9px; }
+    #tvbody .dim { color: #889; font-size: 11px; line-height: 1.4; margin-bottom: 6px; word-break: break-word; }
+    #tvbody .line { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+    #tvbody .line label { flex: 0 0 74px; color: #aab; }
+    #tvbody select, #tvbody input[type=text] { flex: 1; min-width: 0; background: #0f1117; color: #eee; border: 1px solid #2a2e3a; border-radius: 4px; padding: 4px; font-size: 12px; }
+    #tvbody button { flex: none; padding: 5px 9px; font-size: 11px; }
+    #tvlist .tvrow { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid #222634; }
+    #tvlist .tvrow span { flex: 1; min-width: 0; }
+    #tvlist .tvrow small { display: block; color: #889; font-size: 10px; }
+    #tvmsg { color: #ff8a8a; font-size: 11px; min-height: 12px; }
+    #likemsg { font-size: 11px; color: #ff8a8a; margin: -4px 0 8px; min-height: 0; word-break: break-word; }
+    #plmsg.note, #likemsg.note { color: #9aa; }
+    #pldebug { display: none; width: 100%; margin-top: 6px; background: #0f1117; color: #cde; border: 1px solid #2a2e3a;
+               border-radius: 4px; font: 10px/1.3 Consolas, monospace; resize: vertical; }
+    .empty { padding: 12px; font-size: 11px; color: #889; line-height: 1.4; }
+    .stack { display: flex; flex-direction: column; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div id="player" class="idle">
+    <div class="thumb" id="thumb"><span class="badge" id="badge"></span></div>
+    <div id="title"></div>
+  </div>
+  <div id="info">Nothing is casting</div>
+
+  <div class="row">
+    <span class="t" id="cur">0:00</span>
+    <div class="seekwrap" id="seekwrap">
+      <input type="range" id="seek" min="0" max="100" value="0" step="1" disabled>
+    </div>
+    <span class="t r" id="dur">--:--</span>
+  </div>
+  <div class="row">
+    <button id="prev" title="Previous in queue">&laquo;</button>
+    <button id="back">-10s</button>
+    <button id="play" disabled>&#9654;</button>
+    <button id="fwd">+10s</button>
+    <button id="next" title="Next in queue">&raquo;</button>
+    <button id="stop" title="Stop">&#9632;</button>
+  </div>
+  <div class="row">
+    <span class="t" id="vl">Vol</span>
+    <input type="range" id="vol" min="0" max="100" value="15" step="1">
+    <button id="mute">Mute</button>
+  </div>
+
+  <details id="tvbox">
+    <summary id="tvsum">TV: detecting...</summary>
+    <div id="tvbody">
+      <div class="dim" id="tvline"></div>
+      <div class="dim" id="tvnotes"></div>
+      <div class="line"><button id="tvscan">Find TVs on the network</button><span class="dim" id="tvscanmsg"></span></div>
+      <div id="tvlist"></div>
+      <div class="line"><input type="text" id="tvip" placeholder="or type the TV's IP, e.g. 192.168.1.138"><button id="tvipbtn">Connect</button></div>
+      <div class="line"><label>Max quality</label>
+        <select id="tvq"><option value="0">Auto</option><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></div>
+      <div class="line"><label>Audio</label>
+        <select id="tvaud"><option value="">Auto</option><option value="aac">AAC</option><option value="ac3">AC3</option><option value="mp3">MP3</option></select></div>
+      <div class="line"><label><input type="checkbox" id="tvforce"> Convert everything (slow - last resort if the picture stays black)</label></div>
+      <div class="line"><button id="tvapply">Apply settings</button><span id="tvmsg"></span></div>
+    </div>
+  </details>
+
+  <div class="row">
+    <button id="like" disabled>Like</button>
+    <button id="plbtn" disabled>+ YouTube playlist</button>
+  </div>
+  <div id="likemsg"></div>
+  <div id="plp">
+    <div class="plhead"><b id="pltitle"></b><button id="pltest" title="Check the connection to YouTube">Test</button><button id="plclose">x</button></div>
+    <div id="pllist"></div>
+    <div class="plnew">
+      <input id="plname" placeholder="New private playlist name" maxlength="150">
+      <button id="plnew1" title="Create it with this video">+ video</button>
+      <button id="plnewq" title="Create it with the whole queue">+ queue</button>
+    </div>
+    <div id="plmsg"></div>
+    <textarea id="pldebug" readonly rows="8"></textarea>
+  </div>
+
+  <div class="qhead">
+    <b>Queue (<span id="qcount">0</span>)</b>
+    <label><input type="checkbox" id="repeat"> Repeat</label>
+    <button id="clear">Clear</button>
+  </div>
+  <div id="qlist"></div>
+
+  <div class="stack">
+    <button id="cast" class="wide">Play this tab now</button>
+    <button id="add" class="wide">+ Add this tab to queue</button>
+    <button id="addpl" class="wide">+ Add whole playlist of this tab</button>
+  </div>
+  <div id="cachebar" style="margin-top:8px;font-size:10px;color:#778;text-align:center"></div>
+  <div id="pv"><div id="pvimg"></div><div id="pvt"></div></div>
+  <script src="popup.js"></script>
+</body>
+</html>
