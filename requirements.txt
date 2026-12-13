@@ -1,0 +1,4 @@
+# No third-party Python packages required.
+# External binaries (install separately, must be on PATH):
+#   yt-dlp  https://github.com/yt-dlp/yt-dlp
+#   ffmpeg  https://ffmpeg.org/
