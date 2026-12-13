@@ -1,0 +1,7 @@
+{
+  "name": "com.samsung.tv_caster",
+  "description": "Samsung TV cast bridge",
+  "path": "C:\\yt-dlp-host\\host.bat",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://akijnefilondcgccbhpfoncmkglpaien/"]
+}

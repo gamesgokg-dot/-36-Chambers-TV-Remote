@@ -1,0 +1,9 @@
+{
+  "tv": {
+    "udn": "uuid:0aba9500-00b4-1000-96d6-4844f7a11af6",
+    "ip": "192.168.1.138",
+    "location": "http://192.168.1.138:7676/smp_18_",
+    "name": "[TV]WU-VISION",
+    "model": "UE40EH5300"
+  }
+}
